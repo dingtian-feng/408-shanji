@@ -1,0 +1,6 @@
+{
+  "name": "408 闪记",
+  "description": "专为考研 408（数据结构、计算机组成原理、操作系统、计算机网络）二轮防遗忘设计的本地 FSRS 手机背诵应用",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

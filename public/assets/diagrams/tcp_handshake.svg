@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #0f172a; }
+      .role { font: 700 13px -apple-system, "PingFang SC", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .lifeline { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 4; }
+      .msg { stroke: #0284c7; stroke-width: 2.2; fill: none; marker-end: url(#bluearrow); }
+      .msg-txt { font: 600 12px "JetBrains Mono", monospace; fill: #0369a1; text-anchor: middle; }
+      .state-c { fill: #e0f2fe; stroke: #0284c7; stroke-width: 1.3; rx: 6; }
+      .state-s { fill: #fef3c7; stroke: #d97706; stroke-width: 1.3; rx: 6; }
+      .state-ok { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.3; rx: 6; }
+      .st { font: 700 11px "JetBrains Mono", monospace; fill: #1e293b; text-anchor: middle; }
+      .note { font: 600 12px -apple-system, "PingFang SC", sans-serif; fill: #334155; }
+    </style>
+    <marker id="bluearrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="640" height="360" rx="12"/>
+  <text x="24" y="30" class="title">TCP 三次握手连接建立与状态机变迁</text>
+
+  <!-- Client & Server headers -->
+  <rect x="90" y="48" width="120" height="32" fill="#e2e8f0" rx="6"/>
+  <text x="150" y="68" class="role">客户端 (Client)</text>
+  <rect x="430" y="48" width="120" height="32" fill="#e2e8f0" rx="6"/>
+  <text x="490" y="68" class="role">服务器 (Server)</text>
+
+  <line x1="150" y1="80" x2="150" y2="296" class="lifeline"/>
+  <line x1="490" y1="80" x2="490" y2="296" class="lifeline"/>
+
+  <!-- Initial states -->
+  <rect x="34" y="88" width="96" height="24" class="state-c"/>
+  <text x="82" y="104" class="st">CLOSED</text>
+  <rect x="510" y="88" width="96" height="24" class="state-s"/>
+  <text x="558" y="104" class="st">LISTEN</text>
+
+  <!-- 1st handshake -->
+  <path d="M 155 112 L 485 150" class="msg"/>
+  <text x="320" y="121" class="msg-txt">1. SYN=1, seq=x （消耗1个序号）</text>
+  <rect x="34" y="120" width="96" height="24" class="state-c"/>
+  <text x="82" y="136" class="st">SYN-SENT</text>
+
+  <!-- 2nd handshake -->
+  <rect x="510" y="148" width="96" height="24" class="state-s"/>
+  <text x="558" y="164" class="st">SYN-RCVD</text>
+  <path d="M 485 174 L 155 212" class="msg"/>
+  <text x="320" y="182" class="msg-txt">2. SYN=1, ACK=1, seq=y, ack=x+1</text>
+
+  <!-- 3rd handshake -->
+  <rect x="34" y="212" width="104" height="24" class="state-ok"/>
+  <text x="86" y="228" class="st">ESTABLISHED</text>
+  <path d="M 155 236 L 485 274" class="msg"/>
+  <text x="320" y="246" class="msg-txt">3. ACK=1, seq=x+1, ack=y+1（可携数据）</text>
+  <rect x="502" y="264" width="104" height="24" class="state-ok"/>
+  <text x="554" y="280" class="st">ESTABLISHED</text>
+
+  <rect x="24" y="306" width="592" height="40" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" rx="8"/>
+  <text x="36" y="324" class="note">关键考点：第1、2次握手报文不能携带数据但均消耗1个序号；第3次 ACK 可携带数据，</text>
+  <text x="36" y="340" class="note">若第3次不携带数据则不消耗序号（下次发数据 seq 仍为 x+1）。</text>
+</svg>

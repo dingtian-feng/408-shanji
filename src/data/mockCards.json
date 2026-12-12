@@ -1,0 +1,330 @@
+[
+  {
+    "id": "ds-01",
+    "subject": "DS",
+    "wangdaoPath": ["数据结构", "第4章 串", "4.2 KMP算法"],
+    "syllabusPath": ["数据结构", "二、栈、队列和数组", "串的模式匹配 (KMP)"],
+    "orderIndex": 1,
+    "syllabusTag": "core",
+    "sourceType": "textbook",
+    "cardType": "qa",
+    "front": "KMP 算法中 `next[j]` 与 `nextval[j]` 的递推定义分别是什么？为什么 `nextval` 能避免无效回溯？",
+    "backConclusion": "`next[j]` 表示模式串前 `j-1` 个字符的最长相等前后缀长度 + 1（下标从 1 起）；当 $p_j = p_{next[j]}$ 时，失配后再次比较必定继续失配，因此令 `nextval[j] = nextval[next[j]]` 直接跳过。",
+    "backDetail": "设模式串下标从 $1$ 开始：\n\n$$next[j] = \\begin{cases} 0 & j=1 \\\\ \\max\\{k \\mid 1 < k < j \\text{ 且 } p_1\\cdots p_{k-1} = p_{j-k+1}\\cdots p_{j-1}\\} & \\text{集合非空} \\\\ 1 & \\text{其他} \\end{cases}$$\n\n```c\nvoid get_nextval(char p[], int nextval[], int m) {\n    int i = 1, j = 0;\n    nextval[1] = 0;\n    while (i < m) {\n        if (j == 0 || p[i] == p[j]) {\n            ++i; ++j;\n            nextval[i] = (p[i] != p[j]) ? j : nextval[j];\n        } else {\n            j = nextval[j];\n        }\n    }\n}\n```\n\n**真题考法**：408 常直接给 6~8 位字符串手算 `next` 或 `nextval`（注意题目是否规定下标从 0 开始，若从 0 起则全体减 1）。"
+  },
+  {
+    "id": "ds-02",
+    "subject": "DS",
+    "wangdaoPath": ["数据结构", "第7章 查找", "7.3 B树和B+树"],
+    "syllabusPath": ["数据结构", "六、查找", "B树及其基本操作"],
+    "orderIndex": 2,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2020-408",
+    "cardType": "cloze",
+    "front": "对于一棵 $m$ 阶非空 B 树：\n1. 树中每个非根内部结点至少有 {{c1::$\\lceil m/2 \\rceil - 1$}} 个关键字，至多有 {{c2::$m - 1$}} 个关键字。\n2. 含有 $N$ 个关键字的 $m$ 阶 B 树共有 {{c3::$N + 1$}} 个叶子（失败）结点。",
+    "backConclusion": "非根内部结点关键字数 $\\in [\\lceil m/2 \\rceil - 1,\\; m - 1]$，子树数 $\\in [\\lceil m/2 \\rceil,\\; m]$；而 B+ 树中 $n$ 个关键字对应 $n$ 棵子树。",
+    "backDetail": "**408 2020 真题陷阱**：\n- 根结点若非叶，至少有 **1 个关键字**、**2 棵子树**。\n- 插入导致溢出（关键字达到 $m$）时，取第 $\\lceil m/2 \\rceil$ 个关键字**上移**到父结点，左右裂解。\n- 删除导致下溢（少于 $\\lceil m/2 \\rceil - 1$）时，优先向兄弟借（父结点下移、兄弟最值上移），借不到则与兄弟及父中夹键**合并**。",
+    "diagrams": [
+      {
+        "id": "diag-btree",
+        "url": "/assets/diagrams/btree_structure.svg",
+        "caption": "4阶 B 树关键字区间与外部失败结点分布（点击放大）",
+        "placement": "back"
+      }
+    ]
+  },
+  {
+    "id": "ds-03",
+    "subject": "DS",
+    "wangdaoPath": ["数据结构", "第8章 排序", "8.3 交换排序"],
+    "syllabusPath": ["数据结构", "七、排序", "快速排序"],
+    "orderIndex": 3,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2021-408",
+    "cardType": "choice",
+    "front": "阅读以下快速排序一趟划分代码，关于该算法的说法错误的是：\n\n```c\nint Partition(int A[], int low, int high) {\n    int pivot = A[low];\n    while (low < high) {\n        while (low < high && A[high] >= pivot) --high;\n        A[low] = A[high];\n        while (low < high && A[low] <= pivot) ++low;\n        A[high] = A[low];\n    }\n    A[low] = pivot;\n    return low;\n}\n```",
+    "options": [
+      { "label": "A", "text": "每趟划分结束后，枢轴 `pivot` 一定处于其最终排序位置" },
+      { "label": "B", "text": "若初始序列基本有序且固定取 `A[low]` 为枢轴，时间复杂度退化为 $O(n^2)$" },
+      { "label": "C", "text": "平均情况下递归栈空间复杂度为 $O(\\log_2 n)$" },
+      { "label": "D", "text": "快速排序是稳定的内部排序算法" }
+    ],
+    "correctOption": "D",
+    "backConclusion": "答案选 **D**。快速排序**不稳定**（如 `[2, 2*, 1]` 划分后两个 `2` 相对次序改变）；且在所有内部排序中平均性能最优。",
+    "backDetail": "| 指标 | 最好 / 平均 | 最坏（有序或逆序） |\n| :--- | :--- | :--- |\n| 时间复杂度 | $O(n \\log_2 n)$ | $O(n^2)$ |\n| 空间复杂度 | $O(\\log_2 n)$ | $O(n)$ |\n\n**2021-408 真题延伸**：若题目问“第 $k$ 趟排序后至少有多少元素位置已确定”，注意每趟对所有**非长度为 1 的子区间**同时各产生 1 个枢轴到位，而非每趟只确定 1 个元素！"
+  },
+  {
+    "id": "ds-04",
+    "subject": "DS",
+    "wangdaoPath": ["数据结构", "第7章 查找", "7.3 红黑树"],
+    "syllabusPath": ["数据结构", "六、查找", "红黑树的概念与性质"],
+    "orderIndex": 4,
+    "syllabusTag": "new",
+    "sourceType": "simulated",
+    "cardType": "qa",
+    "front": "红黑树（RBT）必须满足的五条性质是什么？与 AVL 树相比，红黑树插入/删除时的旋转次数上界有何优势？",
+    "backConclusion": "口诀：**左根右、根叶黑、不红红、黑路同**。红黑树插入最多旋转 **2 次**、删除最多旋转 **3 次**（常数级 $O(1)$ 旋转），适合频繁增删的工程场景。",
+    "backDetail": "1. 每个结点或是红或是黑；\n2. **根结点是黑**；\n3. **叶结点（外部 NIL）是黑**；\n4. **不红红**：红结点的两个孩子必为黑（无连续两个红结点）；\n5. **黑路同**：从任一结点到其可达叶结点的所有路径包含相同数目的黑结点（即黑高 $bh$ 相同）。\n\n**重要推论**：若根黑高为 $bh$，内部结点数至少 $2^{bh}-1$，故树高 $h \\le 2\\log_2(n+1)$；新插入结点默认染**红**（仅当父为红时破坏“不红红”，看叔结点颜色：叔红变色上推，叔黑旋转染色）。",
+    "diagrams": [
+      {
+        "id": "diag-rbt",
+        "url": "/assets/diagrams/rbtree_rules.svg",
+        "caption": "红黑树五条性质与黑高 bh=2 结构示意",
+        "placement": "back"
+      }
+    ]
+  },
+  {
+    "id": "ds-05",
+    "subject": "DS",
+    "wangdaoPath": ["数据结构", "第8章 排序", "8.4 选择排序"],
+    "syllabusPath": ["数据结构", "七、排序", "堆排序"],
+    "orderIndex": 5,
+    "syllabusTag": "extension",
+    "sourceType": "textbook",
+    "cardType": "cloze",
+    "front": "对含 $n$ 个元素的序列自底向上建立初始大根堆时，从第 {{c1::$\\lfloor n/2 \\rfloor$}} 个结点开始向下调整（下标从 1 起），建堆总时间复杂度为 {{c2::$O(n)$}}；随后每次交换堆顶并调整的时间为 $O(\\log_2 n)$。",
+    "backConclusion": "建堆时间复杂度为 $O(n)$（精确比较次数上界不超过 $4n$），整体堆排序时间复杂度恒为 $O(n\\log_2 n)$，空间 $O(1)$，**不稳定**。",
+    "backDetail": "**常见手写代码拓展——单链表原地逆置（头插法）**：\n```c\nLinkList ReverseList(LinkList L) {\n    LNode *p = L->next, *r;\n    L->next = NULL;\n    while (p != NULL) {\n        r = p->next;\n        p->next = L->next;\n        L->next = p;\n        p = r;\n    }\n    return L;\n}\n```\n注意建堆只做一轮从 $\\lfloor n/2 \\rfloor$ 到 $1$ 的 `HeadAdjust`，而插入新元素到堆尾则需要**向上调整**。"
+  },
+  {
+    "id": "co-01",
+    "subject": "CO",
+    "wangdaoPath": ["计算机组成原理", "第2章 数据的表示和运算", "2.3 浮点数的表示与运算"],
+    "syllabusPath": ["计算机组成原理", "二、数据的表示和运算", "IEEE 754 标准浮点数"],
+    "orderIndex": 6,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2019-408",
+    "cardType": "qa",
+    "front": "写出 IEEE 754 单精度浮点数（32 位）的规格化真值公式，以及阶码全 0 / 全 1 时的特殊含义。",
+    "backConclusion": "规格化真值（$1 \\le E \\le 254$）：$(-1)^S \\times (1.M) \\times 2^{E - 127}$。偏移量为 **127**（非 128！），尾数隐含最高位 `1.`。",
+    "backDetail": "| 阶码 $E$（8位移码） | 尾数 $M$（23位） | 语义 |\n| :--- | :--- | :--- |\n| $E = 0$ | $M = 0$ | $\\pm 0$ |\n| $E = 0$ | $M \\neq 0$ | 非规格化数 $(-1)^S \\times (0.M) \\times 2^{-126}$ |\n| $1 \\le E \\le 254$ | 任意 | 规格化数 $(-1)^S \\times (1.M) \\times 2^{E-127}$ |\n| $E = 255$ | $M = 0$ | $\\pm \\infty$ |\n| $E = 255$ | $M \\neq 0$ | `NaN`（非数） |\n\n**2019-408 陷阱**：最小正规格化数是 $1.0 \\times 2^{-126}$（不是 $2^{-127}$）；若强转 `int` 到 `float`（24位有效尾数），超过 $2^{24}$ 的大整数会发生精度丢失。"
+  },
+  {
+    "id": "co-02",
+    "subject": "CO",
+    "wangdaoPath": ["计算机组成原理", "第2章 数据的表示和运算", "2.2 定点数的运算"],
+    "syllabusPath": ["计算机组成原理", "二、数据的表示和运算", "定点数的加减与溢出判别"],
+    "orderIndex": 7,
+    "syllabusTag": "core",
+    "sourceType": "textbook",
+    "cardType": "cloze",
+    "front": "补码加减法溢出判别的两种等价硬件逻辑：\n1. 双符号位（变形补码）判别：{{c1::$V = S_{f1} \\oplus S_{f2}$}}（`01` 为正溢，`10` 为负溢）。\n2. 单符号位进位判别：{{c2::$V = C_s \\oplus C_1$}}，其中 $C_s$ 为符号位产生的进位，$C_1$ 为最高数值位向符号位的进位。",
+    "backConclusion": "双符号位看 `01` 正溢 / `10` 负溢（此时高符号位仍代表真实符号）；单符号位看“符号位进位”与“数值最高位进位”是否相异。",
+    "backDetail": "**无符号数溢出的判别差异（408 常考）**：\n- 无符号数加法溢出看最高位进位 $C_{out} = 1$；\n- 无符号数减法（用补码加法器 $A + \\overline{B} + 1$ 实现）溢出（借位）看 $C_{out} = 0$，即标志位 `CF = Sub ^ Cout`。\n- 记住 ALU 的四大条件码：`ZF`（零）、`SF`（符号）、`OF`（有符号溢出）、`CF`（无符号进/借位）。"
+  },
+  {
+    "id": "co-03",
+    "subject": "CO",
+    "wangdaoPath": ["计算机组成原理", "第5章 中央处理器", "5.6 指令流水线"],
+    "syllabusPath": ["计算机组成原理", "五、中央处理器", "指令流水线与冒险处理"],
+    "orderIndex": 8,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2022-408",
+    "cardType": "choice",
+    "front": "在经典 5 段 RISC 流水线（IF、ID、EX、MEM、WB）中，配备完善的**数据旁路（转发）机制**后，下列哪种情形仍然**必须**暂停流水线（插入气泡）？",
+    "options": [
+      { "label": "A", "text": "相邻两条算术逻辑指令存在写后读（RAW）相关" },
+      { "label": "B", "text": "相邻两条指令存在读后写（WAR）相关" },
+      { "label": "C", "text": "`Load` 指令紧跟一条使用该加载结果的算术指令（Load-Use）" },
+      { "label": "D", "text": "相邻两条指令存在写后写（WAW）相关" }
+    ],
+    "correctOption": "C",
+    "backConclusion": "答案选 **C**。`Load` 指令在 **MEM 阶段末尾**才从数据 Cache 读出数据，无法向紧随其后的下一条指令的 **EX 阶段开头**进行时间倒流转发，必须阻塞 **1 个周期**。",
+    "backDetail": "**流水线公式速记**：\n- 吞吐率：$TP = \\frac{n}{(k + n - 1)\\Delta t}$，最大吞吐率 $TP_{\\max} = \\frac{1}{\\Delta t}$；\n- 加速比：$S = \\frac{kn}{k + n - 1}$；\n- 按序发射、按序完成的单发射 5 段流水线**不会发生 WAR 和 WAW 冒险**（只有乱序发射/多发射流水线才需要寄存器重命名消除假相关）。",
+    "diagrams": [
+      {
+        "id": "diag-pipeline",
+        "url": "/assets/diagrams/pipeline_hazards.svg",
+        "caption": "5段流水线 RAW 旁路与 Load-Use 气泡时空图",
+        "placement": "back"
+      }
+    ]
+  },
+  {
+    "id": "co-04",
+    "subject": "CO",
+    "wangdaoPath": ["计算机组成原理", "第3章 存储系统", "3.5 高速缓冲存储器"],
+    "syllabusPath": ["计算机组成原理", "三、存储器层次结构", "Cache 映射方式与地址划分"],
+    "orderIndex": 9,
+    "syllabusTag": "new",
+    "sourceType": "simulated",
+    "cardType": "qa",
+    "front": "给出主存物理地址长度 $A$ 位、Cache 块大小 $2^b$ 字节、Cache 总行数 $2^m$、$k$ 路组相联（$k=2^s$）时的地址字段划分位数，以及 **TLB + Cache** 联合访存的层次关系。",
+    "backConclusion": "块内地址 $b$ 位；组号 $r = m - s$ 位；主存字块标记 $Tag = A - b - (m - s)$ 位。组数 $G = \\text{总行数} / k$。",
+    "backDetail": "**易错细节（408 计算大题必考）**：\n1. Cache 总容量除了数据区，还包括**控制位**：每行有 `1` 位有效位（Valid）、脏位（Dirty，仅**写回法 Write-Back** 有 `1` 位）、替换算法位（如 $k$ 路 LRU 需 $\\log_2 k$ 位，2路为 1 位）。\n2. 全相联时 $r = 0$；直接映射时 $s = 0, r = m$。\n3. 虚拟地址查 TLB 命中后得到物理页框号，与页内偏移拼成物理地址后再查 Cache（VIPT 物理标记可并行查 TLB 与 Cache 组索引）。"
+  },
+  {
+    "id": "co-05",
+    "subject": "CO",
+    "wangdaoPath": ["计算机组成原理", "第7章 输入输出系统", "7.3 I/O方式"],
+    "syllabusPath": ["计算机组成原理", "七、输入输出系统", "中断与 DMA 方式"],
+    "orderIndex": 10,
+    "syllabusTag": "extension",
+    "sourceType": "textbook",
+    "cardType": "cloze",
+    "front": "中断响应时由硬件自动完成的“中断隐指令”三大操作为：{{c1::关中断}}、{{c2::保存断点（PC）}}、{{c3::引出中断服务程序入口地址}}；而保存通用寄存器现场与**开中断**（实现中断嵌套）则由软件完成。",
+    "backConclusion": "口诀：**硬件关断保断点引入口，软件保现场再开断**。注意 DMA 的预处理和后处理（中断服务）才需要 CPU 介入，数据传送期间 CPU 不参与。",
+    "backDetail": "**DMA 三种传送方式对比**：\n- **停止 CPU 访存**：高速外设大批传送，控制简单但总线利用率略降；\n- **周期挪用（窃取）**：DMA 仅占用**一个存取周期**（通常在总线周期末），当前最常用；\n- **交替访存**：将总线周期一分为二，CPU 与 DMA 互不冲突（要求总线周期远小于 CPU 周期）。"
+  },
+  {
+    "id": "os-01",
+    "subject": "OS",
+    "wangdaoPath": ["操作系统", "第3章 内存管理", "3.2 虚拟内存管理"],
+    "syllabusPath": ["操作系统", "三、内存管理", "请求分页与有效访问时间"],
+    "orderIndex": 11,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2020-408",
+    "cardType": "qa",
+    "front": "已知 TLB 查找时间为 $\\lambda$、命中率为 $\\alpha$，内存访问时间为 $t$，写出不考虑缺页时的有效访问时间 $EAT$ 公式（区分串行查找 vs 并行查找，以及无快表二级页表）。",
+    "backConclusion": "串行查 TLB：$EAT = \\alpha(\\lambda + t) + (1 - \\alpha)(\\lambda + 2t) = \\lambda + (2 - \\alpha)t$；若同时查 TLB 与慢表（并行）：$EAT = \\alpha(\\lambda + t) + (1 - \\alpha)(2t)$（需确保 $\\lambda < t$）。",
+    "backDetail": "**408 计算陷阱（2020/2023 真题反复考）**：\n- 若题目声明**无快表（TLB）**且采用 **$k$ 级页表**，访问一次逻辑地址需访存 **$k + 1$ 次**（查 $k$ 次页表 + 1 次取操作数）！\n- 若加入缺页率 $p$ 和缺页中断处理时间 $D$，则需加上 $p \\cdot D$（注意：缺页处理完**重新执行**该指令或继续访存时，往往还需再查一次页表/快表，具体严格按题干假设计算）。"
+  },
+  {
+    "id": "os-02",
+    "subject": "OS",
+    "wangdaoPath": ["操作系统", "第2章 进程与线程", "2.3 同步与互斥"],
+    "syllabusPath": ["操作系统", "二、进程管理", "信号量与管程"],
+    "orderIndex": 12,
+    "syllabusTag": "core",
+    "sourceType": "textbook",
+    "cardType": "cloze",
+    "front": "记录型信号量 `wait(S)`（P 操作）中：`S.value--` 后若 `S.value < 0`，则进程调用 `block` 进入阻塞队列；管程的条件变量 `x.wait()` 与信号量 `wait()` 的本质区别是：管程 `x.wait()` 会**无条件阻塞**并{{c1::释放管程互斥锁}}，且管程的 `x.signal()` 在无进程等待时{{c2::不累加计数（效果丢失）}}。",
+    "backConclusion": "信号量自带计数器能记忆历史 `V` 操作；管程条件变量**没有计数器**，`signal()` 若无等待进程则直接空操作。",
+    "backDetail": "**生产者-消费者 PV 黄金顺序铁律**：\n```c\nsemaphore mutex = 1, empty = N, full = 0;\nvoid producer() {\n    while (1) {\n        produce();\n        P(empty);  // 必须先申请资源信号量！\n        P(mutex);  // 再申请互斥锁！颠倒会死锁！\n        put();\n        V(mutex);\n        V(full);\n    }\n}\n```\n**死锁原因**：若先 `P(mutex)` 再 `P(empty)`，缓冲区满时生产者占着 `mutex` 阻塞，消费者也进不去，双方永久互等。"
+  },
+  {
+    "id": "os-03",
+    "subject": "OS",
+    "wangdaoPath": ["操作系统", "第2章 进程与线程", "2.4 死锁"],
+    "syllabusPath": ["操作系统", "二、进程管理", "死锁预防、避免与银行家算法"],
+    "orderIndex": 13,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2023-408",
+    "cardType": "choice",
+    "front": "某系统有同类资源 $R$ 共 10 个，供 3 个进程共享，每个进程最多需求 4 个 $R$。关于死锁与银行家算法，下列说法正确的是：",
+    "options": [
+      { "label": "A", "text": "该系统处于不安全状态时，一定已经发生了死锁" },
+      { "label": "B", "text": "银行家算法允许“请求并保持”发生，但能避免系统进入不安全状态" },
+      { "label": "C", "text": "若将资源总数降为 9 个，该系统仍绝不可能发生死锁" },
+      { "label": "D", "text": "利用资源分配图化简，若图不可完全简化且所有资源均为单实例，则不一定死锁" }
+    ],
+    "correctOption": "B",
+    "backConclusion": "答案选 **B**。不安全状态 $\\neq$ 死锁（不安全只是**可能**死锁，安全状态一定**不会**死锁）；最少不死锁资源数 $= 3 \\times (4 - 1) + 1 = 10$，降为 9 会死锁！",
+    "backDetail": "**死锁四大必要条件与对应破除**：\n1. **互斥**（多为物理属性，Spooling 技术可虚拟化共享）；\n2. **不剥夺**（主动释放或高优先级抢占）；\n3. **请求并保持**（静态预分配：一次申请全部资源）；\n4. **循环等待**（顺序资源分配法：按编号递增申请）。\n\n**D 选项陷阱**：对于**单实例**资源分配图，环路 $\\iff$ 死锁（充要条件）；多实例时环路仅是必要非充分条件。"
+  },
+  {
+    "id": "os-04",
+    "subject": "OS",
+    "wangdaoPath": ["操作系统", "第3章 内存管理", "3.2 页面置换算法"],
+    "syllabusPath": ["操作系统", "三、内存管理", "页面置换与 Belady 异常"],
+    "orderIndex": 14,
+    "syllabusTag": "new",
+    "sourceType": "simulated",
+    "cardType": "qa",
+    "front": "什么是 Belady 异常？常见页面置换算法中哪些会产生 Belady 异常？为什么“栈式算法”不会出现该异常？",
+    "backConclusion": "Belady 异常指**分配的物理页框数增多，缺页次数反而上升**。**FIFO** 与随机算法会产生；**OPT、LRU** 属于栈式算法（满足包含性），绝不会发生 Belady 异常。",
+    "backDetail": "**常见算法对比速查**：\n- **OPT（最佳）**：理论下界，向后看，不可实现；\n- **FIFO**：实现简单（队列），有 Belady 异常；\n- **LRU（最近最久未使用）**：局部性最好，需硬件寄存器或栈支持；\n- **CLOCK（最近未用 NRU）**：利用页表访问位 `A` 循环扫描清零，改进型 CLOCK 兼顾修改位 `M`（优先淘汰 `(A=0, M=0)`，减少写回磁盘 I/O）。"
+  },
+  {
+    "id": "os-05",
+    "subject": "OS",
+    "wangdaoPath": ["操作系统", "第4章 文件管理", "4.3 文件物理结构"],
+    "syllabusPath": ["操作系统", "四、文件管理", "索引分配与硬/软链接"],
+    "orderIndex": 15,
+    "syllabusTag": "extension",
+    "sourceType": "textbook",
+    "cardType": "cloze",
+    "front": "Unix 混合索引中，若盘块大小 4KB、盘块号占 4B，则一个索引块可存 {{c1::1024}} 个块号；若设 10 个直接地址 + 1 个一级间址 + 1 个二级间址，最大文件为 {{c2::$(10 + 1024 + 1024^2) \\times 4\\text{KB}$}}。此外，Unix 中只有{{c3::硬链接}}会增加索引结点中的引用计数 `count`。",
+    "backConclusion": "每块可存地址数 $= \\text{块大小} / \\text{地址字节数}$；硬链接共享同一 `inode`（不可跨文件系统、通常不可链目录），软链接（符号链接）是独立文件存路径字符串。",
+    "backDetail": "**文件访问次数计算要点**：\n- 刚打开文件时，若 FCB/inode 已读入内存，读某逻辑块号需查几级索引就加几次读索引块的磁盘 I/O；\n- 删除硬链接只是 `count--` 且删目录项，只有 `count == 0` 才真正释放数据块与 `inode`；删除软链接原文件会导致悬空指针。"
+  },
+  {
+    "id": "cn-01",
+    "subject": "CN",
+    "wangdaoPath": ["计算机网络", "第2章 物理层", "2.1 通信基础"],
+    "syllabusPath": ["计算机网络", "二、物理层", "奈奎斯特定理与香农定理"],
+    "orderIndex": 16,
+    "syllabusTag": "core",
+    "sourceType": "textbook",
+    "cardType": "qa",
+    "front": "分别写出奈奎斯特（Nyquist）定理和香农（Shannon）定理的极限数据传输率公式，说明它们各自限制的因素。",
+    "backConclusion": "奈氏定理（无噪理想信道）：$C = 2W \\log_2 V$（受限于**带宽 $W$** 与**码元进制数 $V$**）；香农定理（高斯白噪声信道）：$C = W \\log_2(1 + S/N)$（受限于**带宽 $W$** 与**信噪比 $S/N$**）。",
+    "backDetail": "**408 必考坑点**：\n1. 若题目同时给出 $W$、$V$、信噪比（如 $30\\text{ dB}$），必须**分别算两个公式并取较小值**（$\\min$）！\n2. 分贝换算公式：$\\text{SNR}_{\\text{dB}} = 10 \\log_{10}(S/N)$，例如 $30\\text{ dB} \\implies S/N = 10^3 = 1000$。\n3. 单位区分：波特率（码元速率）$= 2W\\text{ Baud}$，比特率 $=$ 波特率 $\\times \\log_2 V\\text{ bps}$。"
+  },
+  {
+    "id": "cn-02",
+    "subject": "CN",
+    "wangdaoPath": ["计算机网络", "第5章 传输层", "5.3 TCP协议"],
+    "syllabusPath": ["计算机网络", "五、传输层", "TCP 连接管理（三次握手与四次挥手）"],
+    "orderIndex": 17,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2021-408",
+    "cardType": "cloze",
+    "front": "TCP 三次握手期间，客户端发出第一个 `SYN` 段后进入 {{c1::`SYN-SENT`}} 状态，服务器收到后回送 `SYN+ACK` 并进入 {{c2::`SYN-RCVD`}} 状态。四次挥手时，主动关闭方发出最后一个 `ACK` 后必须等待 {{c3::$2\\text{MSL}$}} 才能进入 `CLOSED` 状态。",
+    "backConclusion": "等待 $2\\text{MSL}$ 两大原因：1. 确保最后一个 `ACK` 能到达对方（若丢失好重传）；2. 让本连接产生的所有旧报文从网络中自然消逝。",
+    "backDetail": "**2021-408 序号细节**：\n- 第 1 次 `SYN=1, seq=x` 消耗 1 个序号；\n- 第 2 次 `SYN=1, ACK=1, seq=y, ack=x+1` 消耗 1 个序号；\n- 第 3 次 `ACK=1, seq=x+1, ack=y+1` 若**不携带应用层数据**则不消耗序号，若携带 $k$ 字节数据则消耗 $k$ 个序号。\n- 为什么不是两次握手？防止已失效的旧连接请求报文突然传到服务器，造成服务端空等资源（半连接浪费）。",
+    "diagrams": [
+      {
+        "id": "diag-tcp",
+        "url": "/assets/diagrams/tcp_handshake.svg",
+        "caption": "TCP 三次握手状态变迁与序号推进时序图",
+        "placement": "back"
+      }
+    ]
+  },
+  {
+    "id": "cn-03",
+    "subject": "CN",
+    "wangdaoPath": ["计算机网络", "第5章 传输层", "5.3 TCP拥塞控制"],
+    "syllabusPath": ["计算机网络", "五、传输层", "TCP 流量控制与拥塞控制"],
+    "orderIndex": 18,
+    "syllabusTag": "core",
+    "sourceType": "real_exam",
+    "examYear": "2022-408",
+    "cardType": "choice",
+    "front": "假设 TCP 拥塞窗口初始值 `cwnd = 1 MSS`，慢开始门限 `ssthresh = 8 MSS`。当 `cwnd` 增长到 `12 MSS` 时，发送方连续收到 **3 个重复确认（3-ACK）** 触发快重传与快恢复（Reno 算法）。则接下来 `ssthresh` 和 `cwnd` 分别置为：",
+    "options": [
+      { "label": "A", "text": "`ssthresh = 6 MSS`，`cwnd = 1 MSS`" },
+      { "label": "B", "text": "`ssthresh = 6 MSS`，`cwnd = 6 MSS`" },
+      { "label": "C", "text": "`ssthresh = 8 MSS`，`cwnd = 1 MSS`" },
+      { "label": "D", "text": "`ssthresh = 6 MSS`，`cwnd = 7 MSS`" }
+    ],
+    "correctOption": "B",
+    "backConclusion": "答案选 **B**。收到 3 个冗余 ACK（轻度拥塞）：`ssthresh = cwnd / 2 = 6`，快恢复直接把 `cwnd` 设为新 `ssthresh = 6` 并进入**拥塞避免**（线性 +1）；只有**超时（RTO）**才把 `cwnd` 降回 `1`！",
+    "backDetail": "**408 拥塞控制三大必考点**：\n1. 发送窗口上限：`swnd = min(rwnd, cwnd)`；\n2. 慢开始阶段每收到 1 个新 ACK，`cwnd += 1 MSS`（经过 1 个 RTT 翻倍，指数增长）；拥塞避免每经过 1 个 RTT，`cwnd += 1 MSS`（线性加 1）；\n3. **超时重传**：`ssthresh = max(cwnd/2, 2)`，`cwnd = 1`，重新慢开始；**3 个冗余 ACK**：`ssthresh = cwnd/2`，`cwnd = ssthresh`，直接拥塞避免。"
+  },
+  {
+    "id": "cn-04",
+    "subject": "CN",
+    "wangdaoPath": ["计算机网络", "第4章 网络层", "4.3 IPv4与CIDR"],
+    "syllabusPath": ["计算机网络", "四、网络层", "CIDR 与路由聚合"],
+    "orderIndex": 19,
+    "syllabusTag": "new",
+    "sourceType": "simulated",
+    "cardType": "qa",
+    "front": "简述路由器进行 CIDR 路由表查找时的“最长前缀匹配”原则，并写出掩码 `/25` ~ `/30` 对应的可用主机数。",
+    "backConclusion": "当目的 IP 同时匹配路由表中多条表项时，选择**网络前缀（掩码 `1`）位数最多**的那一条（即子网范围更具体）。可用主机数 $= 2^{32-n} - 2$（扣除全 0 网络地址和全 1 广播地址）。",
+    "backDetail": "| CIDR 前缀 | 掩码末字节 | 块大小 | 可用主机数 |\n| :--- | :--- | :--- | :--- |\n| `/25` | `128` | `128` | `126` |\n| `/26` | `192` | `64` | `62` |\n| `/27` | `224` | `32` | `30` |\n| `/28` | `240` | `16` | `14` |\n| `/29` | `248` | `8` | `6` |\n| `/30` | `252` | `4` | `2`（点对点链路常用） |\n\n**路由聚合技巧**：把待聚合 IP 转成二进制，从左往右找**全部相同的最长公共前缀**长度 $k$，保留前 $k$ 位后其余补 0 即聚合网段。"
+  },
+  {
+    "id": "cn-05",
+    "subject": "CN",
+    "wangdaoPath": ["计算机网络", "第3章 数据链路层", "3.4 介质访问控制"],
+    "syllabusPath": ["计算机网络", "三、数据链路层", "CSMA/CD 与最小帧长"],
+    "orderIndex": 20,
+    "syllabusTag": "extension",
+    "sourceType": "textbook",
+    "cardType": "cloze",
+    "front": "CSMA/CD 协议（半双工总线）中，单程端到端传播时延为 $\\tau$、数据传输速率为 $R$，则争用期（碰撞窗口）为 {{c1::$2\\tau$}}，最小帧长公式为 {{c2::$L_{\\min} = 2\\tau \\times R$}}（10Mbps 经典以太网为 64B）。此外，当主机发送跨网段 IP 分组时，ARP 请求解析的是{{c3::默认网关（路由器接口）}}的 MAC 地址。",
+    "backConclusion": "只有帧发送时间 $T_{trans} = L/R \\ge 2\\tau$，发送方才能在发完前检测到最远端发生的碰撞。跨网段通信时，目的 MAC 写下一跳路由器的 MAC，目的 IP 始终保持最终主机 IP 不变！",
+    "backDetail": "**截断二进制指数退避算法（408 细节）**：\n- 发生第 $k$ 次碰撞（$c = \\min(k, 10)$），从 $[0, 1, \\dots, 2^c - 1]$ 中随机取整数 $r$，退避时间 $= r \\times 2\\tau$；\n- 重传次数达 **16 次**仍失败则丢弃帧并向上层报告错误。\n- 注意：全双工交换式以太网不使用 CSMA/CD。"
+  }
+]
